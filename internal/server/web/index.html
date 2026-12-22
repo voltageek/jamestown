@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jamestown Network Check</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <div class="topbar">
+      <div>
+        <h1 id="headline">Checking your connection&hellip;</h1>
+        <p class="lede" id="lede">
+          If you can read this, your device reached the test server. Press <b>Run tests</b> to measure latency, packet loss, throughput, and path health.
+        </p>
+      </div>
+      <div>
+        <a href="/results">Live Roll-Call &rarr;</a>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="controls-grid">
+        <div class="field" id="siteSelectWrap">
+          <label for="siteSelect">Your branch / site</label>
+          <select id="siteSelect"></select>
+        </div>
+        <div class="field hidden" id="siteCustomWrap">
+          <label for="siteInput" id="siteInputLabel">Location or device label</label>
+          <input type="text" id="siteInput" maxlength="64" placeholder="e.g. Branch Office, 2nd Floor PC">
+        </div>
+        <div class="field">
+          <label for="connType">Connection type</label>
+          <select id="connType">
+            <option value="ethernet">Wired (Ethernet)</option>
+            <option value="wifi">Wi-Fi</option>
+            <option value="cellular">Cellular / Hotspot</option>
+            <option value="unknown" selected>Not sure</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="noteInput">Optional note</label>
+          <input type="text" id="noteInput" maxlength="160" placeholder="e.g. VoIP choppy, backup link">
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="primary" id="runBtn">Run tests</button>
+        <label class="chk">
+          <input type="checkbox" id="includeSpeed" checked>
+          <span id="speedLabel">Include speed &amp; bufferbloat test</span>
+        </label>
+      </div>
+    </section>
+
+    <div id="queueBanner" class="banner warn hidden"></div>
+    <div id="summaryBanner" class="banner hidden"></div>
+
+    <div class="table-wrap">
+      <table class="kv-table">
+        <tbody>
+          <tr>
+            <th>Reached server</th>
+            <td id="rowReach" class="ok">Yes, this page loaded</td>
+          </tr>
+          <tr>
+            <th>Baseline latency (TCP)</th>
+            <td id="rowLat" class="mute">Not run</td>
+          </tr>
+          <tr>
+            <th>UDP packet loss &amp; jitter</th>
+            <td id="rowUDP" class="mute">Not run</td>
+          </tr>
+          <tr>
+            <th>Download &amp; bufferbloat</th>
+            <td id="rowDown" class="mute">Not run</td>
+          </tr>
+          <tr>
+            <th>Upload &amp; bufferbloat</th>
+            <td id="rowUp" class="mute">Not run</td>
+          </tr>
+          <tr>
+            <th>Tunnel &amp; Path MTU</th>
+            <td id="rowMTU" class="mute">Not run</td>
+          </tr>
+          <tr id="targetsRow" class="hidden">
+            <th>Endpoint &amp; DNS checks</th>
+            <td id="rowTargets" class="mute">Not run</td>
+          </tr>
+          <tr>
+            <th>Report status</th>
+            <td id="rowReport" class="mute">Not sent</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Path from server back to you</h2>
+    <pre id="traceBox">Streams live while tests run.</pre>
+
+    <h2>Outbound path from your device</h2>
+    <p class="mute" style="margin: 0 0 8px;">
+      Browsers cannot send raw outbound traceroute packets. If asked by IT, run this command in a terminal on your computer:
+    </p>
+    <div class="cmd-box">
+      <code id="clientTraceCmd">tracert -d ...</code>
+      <button type="button" class="small" id="copyCmdBtn">Copy command</button>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

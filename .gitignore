@@ -1,0 +1,10 @@
+# Built binaries
+/dist/
+/jamestown
+*.exe
+
+# Runtime test data & local site configs
+*.jsonl
+results.csv
+results.json
+sites.yaml

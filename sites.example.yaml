@@ -1,0 +1,50 @@
+# Example branch roll-call configuration (ported from netcheck.py)
+# Run with: ./dist/jamestown --config sites.example.yaml
+
+title: "Branch Connectivity Check"
+server_name: "Kokomlemle (HQ)"
+listen: ":8080"
+data_file: "results.jsonl"
+speed_duration_sec: 5
+trace_workers: 6
+
+thresholds:
+  rtt_ms:    { warn: 80,  fail: 200 }
+  jitter_ms: { warn: 20,  fail: 50  }
+  loss_pct:  { warn: 1.0, fail: 5.0 }
+  bloat_ms:  { warn: 100, fail: 300 }
+  down_mbps: { warn: 5.0, fail: 1.0 }
+  up_mbps:   { warn: 2.0, fail: 0.5 }
+
+# Optional client-probed URLs to verify split-DNS and service reachability:
+targets:
+  # - name: "HQ Intranet"
+  #   url: "https://intranet.corp.example/"
+
+sites:
+  - name: "Kokomlemle (HQ)"
+    subnets: ["172.21.11.0/24", "172.20.10.0/24", "172.20.11.0/24", "172.20.12.0/24", "192.168.0.0/24"]
+  - name: "Asokwa"
+    subnets: ["172.21.40.0/24", "172.21.13.0/24", "172.21.14.0/24", "10.17.100.0/24"]
+  - name: "Kaneshie"
+    subnets: ["172.21.12.0/24"]
+  - name: "Adum-Dunkirk"
+    subnets: ["172.21.1.0/24"]
+  - name: "Suame"
+    subnets: ["172.21.2.0/24"]
+  - name: "Obuasi"
+    subnets: ["172.21.3.0/24"]
+  - name: "Techiman"
+    subnets: ["172.21.4.0/24"]
+  - name: "Tamale"
+    subnets: ["172.21.5.0/24"]
+  - name: "Cape Coast"
+    subnets: ["172.21.6.0/24"]
+  - name: "Sunyani"
+    subnets: ["172.21.7.0/24"]
+  - name: "Kasoa"
+    subnets: ["172.21.8.0/24"]
+  - name: "Wa"
+    subnets: ["172.21.9.0/24"]
+  - name: "Konongo"
+    subnets: ["172.21.10.0/24"]

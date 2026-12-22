@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jamestown Live Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container-wide">
+    <div class="topbar">
+      <div>
+        <h1 id="dashTitle">Network Roll-Call</h1>
+        <p class="lede" style="margin-bottom: 6px;">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveStatus">Connecting to live stream&hellip;</span>
+        </p>
+      </div>
+      <div class="actions-row">
+        <a href="/results.csv"><button type="button" class="small">Export CSV</button></a>
+        <a href="/results.json"><button type="button" class="small">Export JSON</button></a>
+        <a href="/"><button type="button" class="small primary">Run Test Page</button></a>
+      </div>
+    </div>
+
+    <div id="activeBanner" class="banner hidden"></div>
+
+    <section class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-label" id="statPrimaryLabel">Checked in</div>
+        <div class="stat-value" id="statPrimaryValue">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Healthy</div>
+        <div class="stat-value ok" id="statHealthy">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Degraded</div>
+        <div class="stat-value warn" id="statDegraded">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Failed</div>
+        <div class="stat-value bad" id="statFailed">0</div>
+      </div>
+      <div class="stat-card" id="statMissingCard">
+        <div class="stat-label">Not checked in</div>
+        <div class="stat-value mute" id="statMissing">0</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filter-group" id="filterGroup">
+        <button type="button" class="chip active" data-filter="all">All</button>
+        <button type="button" class="chip" data-filter="healthy">Healthy</button>
+        <button type="button" class="chip" data-filter="degraded">Degraded</button>
+        <button type="button" class="chip" data-filter="failed">Failed</button>
+        <button type="button" class="chip" data-filter="missing" id="chipMissing">Not checked in</button>
+      </div>
+      <div>
+        <input type="search" id="searchBox" placeholder="Filter site, IP, warning, note&hellip;" style="min-width: 250px;">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Site / Label</th>
+            <th>Status</th>
+            <th>Last Check-in</th>
+            <th>Source IP</th>
+            <th>Latency</th>
+            <th>UDP Loss / Jitter</th>
+            <th>Download (Bloat)</th>
+            <th>Upload (Bloat)</th>
+            <th>MTU / Hops</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="9" class="mute">Loading&hellip;</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
