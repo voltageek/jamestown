@@ -71,6 +71,7 @@
 
   function renderPreviewTable() {
     const tbody = $("previewTableBody");
+    if (!tbody) return;
     const rows = [];
     for (const s of sitesData) {
       const open = expandedSite === s.site && s.status !== "missing";
@@ -130,7 +131,7 @@
 
   // Simulate Cape Coast branch checking in live
   let simRunning = false;
-  $("simulateBtn").onclick = async () => {
+  if ($("simulateBtn")) $("simulateBtn").onclick = async () => {
     if (simRunning) return;
     simRunning = true;
     const btn = $("simulateBtn");
@@ -141,10 +142,10 @@
     document.querySelector('[data-preview="dashboard"]').click();
 
     const steps = [
-      "Cape Coast (172.21.6.14) connected — measuring baseline WS RTT & ICE-Lite UDP...",
-      "Cape Coast — UDP 0.0% loss (1.8 ms jitter). Running DF-ping MTU & streaming trace...",
-      "Cape Coast — Acquired FIFO speed slot #1: testing ChaCha8 download + bufferbloat...",
-      "Cape Coast — Testing server-timed upload + bufferbloat...",
+      "Cape Coast (172.21.6.14) connected — measuring latency and packet loss...",
+      "Cape Coast — 0.0% packet loss. Tracing path back to branch...",
+      "Cape Coast — Running download & load test...",
+      "Cape Coast — Running upload test...",
     ];
 
     banner.classList.remove("hidden");
@@ -233,7 +234,8 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o d
 
   let activeSnippet = "adhoc";
   function renderSnippet() {
-    $("codeDisplay").textContent = snippets[activeSnippet];
+    const el = $("codeDisplay");
+    if (el) el.textContent = snippets[activeSnippet];
   }
 
   document.querySelectorAll("[data-code]").forEach((btn) => {
@@ -245,7 +247,7 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o d
     };
   });
 
-  $("copyCodeBtn").onclick = async () => {
+  if ($("copyCodeBtn")) $("copyCodeBtn").onclick = async () => {
     try {
       await navigator.clipboard.writeText(snippets[activeSnippet]);
       $("copyCodeBtn").textContent = "Copied!";

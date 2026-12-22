@@ -498,6 +498,111 @@ h1, h2, h3 {
   color: #a9bccf;
 }
 
+/* 3-column problem grid & 2-step quick start */
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.deepdive-callout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--red);
+  border-radius: 10px;
+  padding: 22px 24px;
+}
+
+.deepdive-callout h3 {
+  font-size: 19px;
+  margin-bottom: 4px;
+}
+
+.deepdive-callout p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  max-width: 62ch;
+}
+
+.subhero {
+  padding: 52px 0 48px;
+  background-image:
+    linear-gradient(to right, rgba(27, 38, 49, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 38, 49, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-bottom: 1px solid var(--line);
+}
+
+.subhero h1 {
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+/* Mini roll-call rows in hero card */
+.mini-roll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mini-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr auto;
+  align-items: center;
+  gap: 10px;
+  background: var(--slate-soft);
+  border: 1px solid var(--slate-border);
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.mini-site {
+  color: var(--limestone);
+  font-weight: 600;
+}
+
+.mini-val {
+  text-align: right;
+}
+
+.mini-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.mini-tag.sky {
+  background: rgba(30, 136, 199, 0.2);
+  color: #56B4E9;
+}
+
+.mini-tag.amber {
+  background: rgba(232, 155, 60, 0.22);
+  color: var(--amber);
+}
+
+.mini-tag.red {
+  background: rgba(200, 40, 37, 0.25);
+  color: #F06A67;
+}
+
 /* 4-stage pipeline grid */
 .pipeline-grid {
   display: grid;
