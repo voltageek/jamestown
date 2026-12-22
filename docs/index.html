@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jamestown — Single-Binary Network Diagnostic & Roll-Call Server</title>
+  <meta name="description" content="Run one binary on a central node, share a plain HTTP URL, and measure true UDP packet loss, bufferbloat, unprivileged MTU, streaming traceroutes, and branch roll-call from any browser.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="beacon-stripe" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">
+        <img src="assets/logo-transparent.png" alt="Jamestown logo">
+        <span class="brand-name">Jamestown</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#pipeline">Pipeline</a>
+        <a href="#preview">Live Preview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#quickstart">Quick Start</a>
+        <a class="nav-cta" href="https://github.com/voltageek/jamestown">GitHub &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Single-Binary Network Beacon
+          </div>
+          <h1>One binary.<br>One URL.<br><span class="accent">Full branch telemetry.</span></h1>
+          <p class="hero-lede">
+            Run <strong>Jamestown</strong> on a single Linux or Windows node, drop <code>http://&lt;ip&gt;:8080/</code> in chat, and collect true UDP packet loss, bufferbloat, unprivileged MTU, streaming reverse traceroutes, and live roll-call from standard browsers—zero client install.
+          </p>
+
+          <div class="hero-cmd">
+            <code><span class="prompt">$</span>./jamestown --config sites.yaml</code>
+            <button type="button" class="copy-btn" data-copy="./jamestown --config sites.yaml">Copy</button>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#preview">Try Interactive Preview</a>
+            <a class="btn btn-secondary" href="https://github.com/voltageek/jamestown">View Source on GitHub</a>
+          </div>
+
+          <div class="hero-meta">
+            <span>CGO_ENABLED=0 Static Binary</span>
+            <span>8080/tcp + 8080/udp Single Port</span>
+            <span>Unprivileged Linux &amp; Windows</span>
+          </div>
+        </div>
+
+        <!-- Harbor Slate Beacon Card -->
+        <aside class="beacon-card" aria-label="Sample Telemetry Readout">
+          <div class="beacon-card-stripe"></div>
+          <div class="beacon-card-head">
+            <span class="beacon-url">
+              <span class="status-pulse"></span>
+              http://172.21.11.5:8080/
+            </span>
+            <span style="color:#9bb0c4;">PORT 8080 TCP+UDP</span>
+          </div>
+          <div class="beacon-body">
+            <div class="beacon-header-row">
+              <div>
+                <div class="beacon-node-title">Kokomlemle (HQ) &larr; Asokwa</div>
+                <div class="beacon-node-sub">172.21.40.15 &middot; Ethernet &middot; ICE-Lite Active</div>
+              </div>
+              <div class="beacon-logo-tile">
+                <img src="assets/logo-mark.png" alt="Jamestown beacon emblem">
+              </div>
+            </div>
+
+            <div class="telemetry-metrics">
+              <div class="t-box">
+                <div class="t-label">Download (PRNG)</div>
+                <div class="t-val c-sky">48.6 Mbps</div>
+                <div class="t-sub">Loaded +14 ms &middot; 0 retrans</div>
+              </div>
+              <div class="t-box">
+                <div class="t-label">Upload (Server-Timed)</div>
+                <div class="t-val c-sky">21.4 Mbps</div>
+                <div class="t-sub">Loaded +28 ms bloat</div>
+              </div>
+              <div class="t-box">
+                <div class="t-label">True UDP Loss / Jitter</div>
+                <div class="t-val c-sky">0.0% / 2.1 ms</div>
+                <div class="t-sub">80/80 pkts &middot; 0 out-of-order</div>
+              </div>
+              <div class="t-box">
+                <div class="t-label">Tunnel / Path MTU</div>
+                <div class="t-val c-amber">1420 B</div>
+                <div class="t-sub">MSS 1380 B &middot; 4 hops</div>
+              </div>
+            </div>
+
+            <div class="waveform-strip">
+              <svg viewBox="0 0 420 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="0" y1="22" x2="420" y2="22" stroke="#2C3E50" stroke-dasharray="3 4" />
+                <polyline
+                  points="0,22 36,22 50,14 62,31 74,10 86,28 98,22 140,22 154,18 166,26 178,12 192,30 206,22 252,22 266,15 278,34 292,8 306,29 318,22 364,22 376,17 388,26 402,22 420,22"
+                  stroke="#1E88C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                />
+                <circle cx="74" cy="10" r="3" fill="#E89B3C" />
+                <circle cx="292" cy="8" r="3" fill="#C82825" />
+              </svg>
+              <div>Roll-call: <span class="c-sky">11 healthy</span> &middot; <span class="c-amber">1 degraded (bloat)</span> &middot; <span class="c-red">1 alert (UDP loss)</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4-Stage Pipeline -->
+    <section class="section" id="pipeline">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-tag">4-Stage Diagnostic Pipeline</div>
+            <h2>Built to eliminate browser speed-test traps</h2>
+            <p class="section-sub">
+              Every stage is engineered to run over plain internal <code>http://</code> without self-signed TLS warnings, client agents, or elevated server privileges.
+            </p>
+          </div>
+        </div>
+
+        <div class="pipeline-grid">
+          <article class="pipe-card sky">
+            <span class="pipe-num">01</span>
+            <h3>Baseline TCP &amp; True UDP</h3>
+            <p>
+              Measures unloaded WebSocket RTT (min, median, p95, max), then opens an embedded <strong>ICE-Lite WebRTC DataChannel</strong> (<code>ordered: false, maxRetransmits: 0</code>) to measure real UDP packet loss, RFC 3550 jitter, and firewall blocking.
+            </p>
+            <div class="pipe-chips">
+              <span>WebSocket RTT</span>
+              <span>ICE-Lite UDP</span>
+              <span>RFC 3550 Jitter</span>
+            </div>
+          </article>
+
+          <article class="pipe-card amber">
+            <span class="pipe-num">02</span>
+            <h3>3-Layer Unprivileged MTU &amp; Trace</h3>
+            <p>
+              Combines socket <code>TCP_INFO</code> (negotiated MSS &amp; kernel retransmits), DF-bit <code>ping</code> Path MTU binary search, and padded UDP sweeps (<code>1200–1440 B</code>) alongside a worker-pooled streaming reverse traceroute.
+            </p>
+            <div class="pipe-chips">
+              <span>TCP_INFO MSS</span>
+              <span>DF-Bit Ping</span>
+              <span>Live Traceroute</span>
+            </div>
+          </article>
+
+          <article class="pipe-card">
+            <span class="pipe-num">03</span>
+            <h3>Queued Speed &amp; Bufferbloat</h3>
+            <p>
+              A server FIFO queue serializes bandwidth runs so simultaneous testers never starve the HQ uplink. Streams incompressible <code>ChaCha8</code> bytes, clocks upload arrival on the server, and pings under load for bufferbloat.
+            </p>
+            <div class="pipe-chips">
+              <span>FIFO Queue</span>
+              <span>ChaCha8 PRNG</span>
+              <span>Server-Timed Upload</span>
+            </div>
+          </article>
+
+          <article class="pipe-card slate">
+            <span class="pipe-num">04</span>
+            <h3>Split-DNS &amp; Live Roll-Call</h3>
+            <p>
+              Probes configured internal hostnames from the client browser to catch split-DNS failures, grades results against per-site YAML thresholds, appends to <code>results.jsonl</code>, and streams updates via SSE to <code>/results</code>.
+            </p>
+            <div class="pipe-chips">
+              <span>CIDR Auto-Match</span>
+              <span>JSONL + CSV/JSON</span>
+              <span>SSE Dashboard</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Preview -->
+    <section class="section" id="preview">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-tag">Interactive Telemetry Preview</div>
+            <h2>Watch branches check in live</h2>
+            <p class="section-sub">
+              Click any branch row to inspect socket MSS, MTU findings, and reverse traceroute output—or simulate a new branch checking in through the server queue.
+            </p>
+          </div>
+        </div>
+
+        <div class="preview-shell">
+          <div class="preview-bar">
+            <div class="tab-group" role="tablist">
+              <button type="button" class="tab-btn active" data-preview="dashboard">/results (Roll-Call)</button>
+              <button type="button" class="tab-btn" data-preview="client">/ (Client Page)</button>
+            </div>
+            <button type="button" class="sim-btn" id="simulateBtn">Simulate Branch Check-In</button>
+          </div>
+
+          <div class="preview-body">
+            <div id="simBanner" class="sim-banner hidden"></div>
+
+            <!-- Roll-call panel -->
+            <div id="panelDashboard">
+              <div class="roll-table-wrap">
+                <table class="roll-table">
+                  <thead>
+                    <tr>
+                      <th>Branch / Site</th>
+                      <th>Status</th>
+                      <th>Source IP</th>
+                      <th>RTT (med)</th>
+                      <th>UDP Loss / Jitter</th>
+                      <th>Download (Bloat)</th>
+                      <th>Upload (Bloat)</th>
+                      <th>MTU / Hops</th>
+                    </tr>
+                  </thead>
+                  <tbody id="previewTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Client view panel -->
+            <div id="panelClient" class="hidden">
+              <div class="roll-table-wrap">
+                <table class="roll-table">
+                  <tbody>
+                    <tr>
+                      <th style="width:32%;">Detected Branch</th>
+                      <td class="mono"><strong>Asokwa</strong> (matched subnet <code>172.21.40.0/24</code> &middot; IP <code>172.21.40.15</code>)</td>
+                    </tr>
+                    <tr>
+                      <th>Baseline Latency (TCP)</th>
+                      <td class="mono" style="color:#126291;font-weight:600;">24 ms median (min 21, p95 31, max 36 ms)</td>
+                    </tr>
+                    <tr>
+                      <th>UDP Loss &amp; Jitter</th>
+                      <td class="mono" style="color:#126291;font-weight:600;">0.0% loss (80/80 pkts) &middot; 2.1 ms RFC 3550 jitter &middot; 0 out-of-order</td>
+                    </tr>
+                    <tr>
+                      <th>Download &amp; Bufferbloat</th>
+                      <td class="mono" style="color:#126291;font-weight:600;">48.62 Mbps &middot; +14 ms loaded latency (0 TCP retransmits)</td>
+                    </tr>
+                    <tr>
+                      <th>Upload &amp; Bufferbloat</th>
+                      <td class="mono" style="color:#126291;font-weight:600;">21.40 Mbps (server-timed) &middot; +28 ms loaded latency</td>
+                    </tr>
+                    <tr>
+                      <th>Tunnel &amp; Path MTU</th>
+                      <td class="mono" style="color:#93590b;font-weight:600;">TCP MSS 1380 B &middot; Reverse Path MTU 1420 B &middot; UDP payload &ge; 1360 B</td>
+                    </tr>
+                    <tr>
+                      <th>Split-DNS Checks</th>
+                      <td class="mono" style="color:#126291;font-weight:600;">HQ Intranet: OK (29 ms) &middot; ERP Portal: OK (41 ms)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single-Port Architecture Diagram -->
+    <section class="section dark" id="architecture">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-tag">Single-Port Transport Design</div>
+            <h2>One port to open: 8080/tcp + 8080/udp</h2>
+            <p class="section-sub">
+              Pion WebRTC runs in ICE-Lite mode muxed onto a single UDP socket matching the HTTP port—no external STUN dependencies and no 10,000-port firewall ranges.
+            </p>
+          </div>
+        </div>
+
+        <div class="arch-box">
+          <svg viewBox="0 0 960 270" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Jamestown single-port architecture diagram">
+            <!-- Grid subtle -->
+            <rect x="0.5" y="0.5" width="959" height="269" rx="8" fill="#141D26" stroke="#324457"/>
+
+            <!-- Branch Browser box -->
+            <rect x="28" y="44" width="210" height="182" rx="8" fill="#1B2631" stroke="#1E88C7" stroke-width="1.5"/>
+            <rect x="28" y="44" width="210" height="6" rx="3" fill="#1E88C7"/>
+            <text x="46" y="76" fill="#F4EFE6" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">Branch Browser</text>
+            <text x="46" y="96" fill="#9BB0C4" font-family="JetBrains Mono, monospace" font-size="11">Zero install · Plain HTTP</text>
+            <text x="46" y="128" fill="#F4EFE6" font-family="JetBrains Mono, monospace" font-size="11.5">• WebSocket RTT &amp; Queue</text>
+            <text x="46" y="150" fill="#F4EFE6" font-family="JetBrains Mono, monospace" font-size="11.5">• WebRTC UDP Probe</text>
+            <text x="46" y="172" fill="#F4EFE6" font-family="JetBrains Mono, monospace" font-size="11.5">• Adaptive PRNG Streams</text>
+            <text x="46" y="194" fill="#F4EFE6" font-family="JetBrains Mono, monospace" font-size="11.5">• Split-DNS Target Fetch</text>
+
+            <!-- Connectors Client -> Server -->
+            <line x1="238" y1="98" x2="364" y2="98" stroke="#1E88C7" stroke-width="2"/>
+            <polygon points="364,98 355,93 355,103" fill="#1E88C7"/>
+            <rect x="255" y="74" width="94" height="20" rx="4" fill="#1B2631" stroke="#1E88C7"/>
+            <text x="267" y="88" fill="#56B4E9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">8080 / TCP</text>
+
+            <line x1="238" y1="168" x2="364" y2="168" stroke="#E89B3C" stroke-width="2" stroke-dasharray="6 4"/>
+            <polygon points="364,168 355,163 355,173" fill="#E89B3C"/>
+            <rect x="255" y="144" width="94" height="20" rx="4" fill="#1B2631" stroke="#E89B3C"/>
+            <text x="267" y="158" fill="#E89B3C" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">8080 / UDP</text>
+
+            <!-- Jamestown Binary box -->
+            <rect x="366" y="28" width="290" height="214" rx="8" fill="#1B2631" stroke="#C82825" stroke-width="1.8"/>
+            <rect x="366" y="28" width="290" height="6" rx="3" fill="#C82825"/>
+            <text x="384" y="60" fill="#F4EFE6" font-family="Space Grotesk, sans-serif" font-size="17" font-weight="700">Jamestown Binary</text>
+            <text x="384" y="78" fill="#E89B3C" font-family="JetBrains Mono, monospace" font-size="11">Go static binary · Unprivileged</text>
+
+            <rect x="384" y="92" width="254" height="32" rx="5" fill="#243342" stroke="#324457"/>
+            <text x="396" y="112" fill="#F4EFE6" font-family="JetBrains Mono, monospace" font-size="11.5">HTTP / WS + FIFO Speed Queue</text>
+
+            <rect x="384" y="132" width="254" height="32" rx="5" fill="#243342" stroke="#324457"/>
+            <text x="396" y="152" fill="#E89B3C" font-family="JetBrains Mono, monospace" font-size="11.5">ICE-Lite Single-Port UDP Mux</text>
+
+            <rect x="384" y="172" width="254" height="32" rx="5" fill="#243342" stroke="#324457"/>
+            <text x="396" y="192" fill="#56B4E9" font-family="JetBrains Mono, monospace" font-size="11.5">TCP_INFO · DF-Ping · Trace Pool</text>
+
+            <!-- Connectors Server -> Outputs -->
+            <line x1="656" y1="92" x2="736" y2="92" stroke="#56B4E9" stroke-width="2"/>
+            <polygon points="736,92 727,87 727,97" fill="#56B4E9"/>
+            <text x="678" y="83" fill="#56B4E9" font-family="JetBrains Mono, monospace" font-size="10.5">SSE</text>
+
+            <line x1="656" y1="184" x2="736" y2="184" stroke="#F4EFE6" stroke-width="2"/>
+            <polygon points="736,184 727,179 727,189" fill="#F4EFE6"/>
+            <text x="668" y="175" fill="#9BB0C4" font-family="JetBrains Mono, monospace" font-size="10.5">Append</text>
+
+            <!-- Dashboard box -->
+            <rect x="738" y="44" width="194" height="90" rx="8" fill="#1B2631" stroke="#324457" stroke-width="1.5"/>
+            <text x="754" y="72" fill="#F4EFE6" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">Live Roll-Call</text>
+            <text x="754" y="92" fill="#56B4E9" font-family="JetBrains Mono, monospace" font-size="11.5">/results</text>
+            <text x="754" y="114" fill="#9BB0C4" font-family="JetBrains Mono, monospace" font-size="11">Real-time matrix &amp; deltas</text>
+
+            <!-- Storage box -->
+            <rect x="738" y="148" width="194" height="84" rx="8" fill="#1B2631" stroke="#324457" stroke-width="1.5"/>
+            <text x="754" y="174" fill="#F4EFE6" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700">Data &amp; Exports</text>
+            <text x="754" y="195" fill="#E89B3C" font-family="JetBrains Mono, monospace" font-size="11.5">results.jsonl</text>
+            <text x="754" y="215" fill="#9BB0C4" font-family="JetBrains Mono, monospace" font-size="11">/results.csv &middot; /results.json</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start & Config -->
+    <section class="section" id="quickstart">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="section-tag">Quick Start &amp; Configuration</div>
+            <h2>Zero-config out of the box, YAML when you need roll-call</h2>
+          </div>
+        </div>
+
+        <div class="code-shell">
+          <div class="code-head">
+            <div class="tab-group" role="tablist">
+              <button type="button" class="tab-btn active" data-code="adhoc">Zero-Config</button>
+              <button type="button" class="tab-btn" data-code="yaml">sites.yaml</button>
+              <button type="button" class="tab-btn" data-code="targets">Split-DNS CLI</button>
+              <button type="button" class="tab-btn" data-code="build">Build Binaries</button>
+            </div>
+            <button type="button" class="copy-btn" id="copyCodeBtn">Copy snippet</button>
+          </div>
+          <pre class="code-pre" id="codeDisplay"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="beacon-stripe" aria-hidden="true"></div>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo-mark.png" alt="Jamestown logo">
+        <div>
+          <strong style="color:var(--limestone);font-family:var(--font-display);letter-spacing:0.04em;">JAMESTOWN</strong>
+          <div style="font-size:12.5px;">Named after the James Town Lighthouse in Accra &mdash; built for crisp network visibility.</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/voltageek/jamestown">Repository</a>
+        <a href="https://github.com/voltageek/jamestown/blob/master/README.md">README</a>
+        <a href="https://github.com/voltageek/jamestown/blob/master/sites.example.yaml">sites.example.yaml</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
