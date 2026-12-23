@@ -308,8 +308,8 @@
     };
   }
 
-  // True UDP loss, RFC 3550 jitter, out-of-order, and bidirectional UDP MTU probe via ICE-Lite WebRTC.
-  async function runWebRTCProbe() {
+  // True UDP loss, RFC 3550 jitter, and out-of-order probe via ICE-Lite WebRTC.
+  async function runWebRTCProbe(baselineLatMs) {
     if (!window.RTCPeerConnection) {
       return { udp_status: "unsupported" };
     }
@@ -352,9 +352,10 @@
       const ans = await resp.json();
       await pc.setRemoteDescription({ type: "answer", sdp: ans.sdp });
 
+      const openTimeoutMs = Math.min(8000, Math.max(3500, Math.round((baselineLatMs || 50) * 14)));
       const opened = await new Promise((res) => {
         if (dc.readyState === "open") return res(true);
-        const to = setTimeout(() => res(false), 3200);
+        const to = setTimeout(() => res(false), openTimeoutMs);
         dc.onopen = () => {
           clearTimeout(to);
           res(true);
@@ -503,13 +504,13 @@
   async function runDownloadTest(token, durationSec, ctrlSock, baselineLat) {
     const durMs = durationSec * 1000;
     const warmupMs = 750;
-    const aborters = [new AbortController(), new AbortController()];
     const sampler = startLoadedLatencySampler(ctrlSock);
 
     let totalBytes = 0;
     let warmupBytes = 0;
     let warmupRecordedAt = 0;
     const t0 = performance.now();
+    const deadline = t0 + durMs;
 
     const uiTimer = setInterval(() => {
       const elapsed = performance.now() - t0;
@@ -519,35 +520,63 @@
       }
     }, 250);
 
-    const stopTimer = setTimeout(() => {
-      aborters.forEach((a) => a.abort());
-    }, durMs);
-
-    const streamWorker = async (idx, ctrl) => {
-      try {
-        const r = await fetch(
-          `/api/download?token=${encodeURIComponent(token)}&sec=${durationSec}&s=${idx}&_=${Date.now()}`,
-          { cache: "no-store", signal: ctrl.signal }
-        );
-        if (!r.ok || !r.body) return;
-        const reader = r.body.getReader();
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value) {
-            totalBytes += value.byteLength;
-            const now = performance.now();
-            if (!warmupRecordedAt && now - t0 >= warmupMs) {
-              warmupRecordedAt = now;
-              warmupBytes = totalBytes;
-            }
-          }
-        }
-      } catch (_) {}
+    const recordBytes = (n) => {
+      totalBytes += n;
+      const now = performance.now();
+      if (!warmupRecordedAt && now - t0 >= warmupMs) {
+        warmupRecordedAt = now;
+        warmupBytes = totalBytes;
+      }
     };
 
-    await Promise.all(aborters.map((c, idx) => streamWorker(idx, c)));
-    clearTimeout(stopTimer);
+    // Adaptive fixed-size Content-Length chunks defeat AV web-shields and buffering HTTP proxies
+    const downloadWorker = async (idx) => {
+      let chunkBytes = 256 * 1024; // start at 256 KiB; adapts from 64 KiB up to 8 MiB
+      let seq = 0;
+      while (performance.now() < deadline) {
+        const remMs = deadline - performance.now();
+        if (remMs < 80) break;
+
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), Math.max(2500, remMs + 2000));
+        const cStart = performance.now();
+        try {
+          const r = await fetch(
+            `/api/download?token=${encodeURIComponent(token)}&bytes=${chunkBytes}&s=${idx}&q=${seq++}&_=${Date.now()}`,
+            { cache: "no-store", signal: ctrl.signal }
+          );
+          if (!r.ok) break;
+          if (r.body && r.body.getReader) {
+            const reader = r.body.getReader();
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (value) recordBytes(value.byteLength);
+              if (performance.now() >= deadline + 1500) {
+                ctrl.abort();
+                break;
+              }
+            }
+          } else {
+            const buf = await r.arrayBuffer();
+            recordBytes(buf.byteLength);
+          }
+
+          const took = performance.now() - cStart;
+          if (took < 120 && chunkBytes < 8 * 1024 * 1024) {
+            chunkBytes = Math.min(8 * 1024 * 1024, chunkBytes * 2);
+          } else if (took > 1600 && chunkBytes > 64 * 1024) {
+            chunkBytes = Math.max(64 * 1024, chunkBytes >> 1);
+          }
+        } catch (_) {
+          break;
+        } finally {
+          clearTimeout(to);
+        }
+      }
+    };
+
+    await Promise.all([downloadWorker(0), downloadWorker(1)]);
     clearInterval(uiTimer);
     const tEnd = performance.now();
     const loadedLat = await sampler.stop();
@@ -801,7 +830,7 @@
     // Stage 1B: True UDP packet loss & jitter via WebRTC ICE-Lite DataChannel
     if (ctrlSock) ctrlSock.send({ type: "set_meta", site, stage: "udp probe" });
     setCell("rowUDP", "Probing UDP DataChannel...", "mute");
-    const udp = await runWebRTCProbe();
+    const udp = await runWebRTCProbe(lat ? lat.med : null);
     Object.assign(rep, udp);
     if (udp.udp_status === "ok") {
       const lossCls = gradeLowBetter(udp.udp_loss, th.loss_pct);

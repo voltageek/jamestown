@@ -159,22 +159,21 @@ sites:
 		t.Fatalf("WebRTC echo timeout")
 	}
 
-	// 4. Download incompressible PRNG stream & Upload server-timed chunks
-	dlCtx, dlCancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
-	dlReq, _ := http.NewRequestWithContext(dlCtx, http.MethodGet, baseURL+"/api/download?token="+token+"&sec=1", nil)
-	dlResp, err := http.DefaultClient.Do(dlReq)
+	// 4. Download fixed Content-Length incompressible PRNG chunk & Upload server-timed chunks
+	dlResp, err := http.Get(baseURL + "/api/download?token=" + token + "&bytes=262144")
 	if err != nil {
 		t.Fatalf("GET /api/download: %v", err)
 	}
-	sample := make([]byte, 4096)
-	n, _ := io.ReadFull(dlResp.Body, sample)
+	if dlResp.ContentLength != 262144 {
+		t.Fatalf("expected Content-Length 262144, got %d", dlResp.ContentLength)
+	}
+	sample, err := io.ReadAll(dlResp.Body)
 	dlResp.Body.Close()
-	dlCancel()
-	if n != 4096 {
-		t.Fatalf("expected 4096 PRNG bytes, got %d", n)
+	if err != nil || len(sample) != 262144 {
+		t.Fatalf("expected 262144 PRNG bytes, got %d (err=%v)", len(sample), err)
 	}
 	nonZero := false
-	for _, b := range sample {
+	for _, b := range sample[:4096] {
 		if b != 0 {
 			nonZero = true
 			break

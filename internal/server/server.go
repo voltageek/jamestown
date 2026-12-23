@@ -648,22 +648,59 @@ func (s *Server) handleDownload(w http.ResponseWriter, r *http.Request) {
 		s.sched.SetPhase(token, "download")
 	}
 
-	sec := s.cfg.SpeedDurationSec
-	if qSec, err := strconv.Atoi(r.URL.Query().Get("sec")); err == nil && qSec >= 1 && qSec <= 30 {
-		sec = qSec
-	}
-
 	beforeTCP := tcpinfo.InspectRequest(r)
 	st := s.ensureTokenStats(token, beforeTCP)
 
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Cache-Control", "no-store, no-transform")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.WriteHeader(http.StatusOK)
 
+	idx := int(s.chunkSeq.Add(1) * 7)
+
+	// Prefer fixed-size Content-Length chunks so buffering AV scanners / HTTP proxies release data immediately.
+	if qBytes := r.URL.Query().Get("bytes"); qBytes != "" {
+		total, err := strconv.Atoi(qBytes)
+		if err != nil || total < 64*1024 {
+			total = 64 * 1024
+		}
+		if total > 16*1024*1024 {
+			total = 16 * 1024 * 1024
+		}
+		w.Header().Set("Content-Length", strconv.Itoa(total))
+		w.WriteHeader(http.StatusOK)
+
+		left := total
+		for left > 0 {
+			if r.Context().Err() != nil {
+				break
+			}
+			chunk := randomSlice(idx)
+			if len(chunk) > left {
+				chunk = chunk[:left]
+			}
+			if _, err := w.Write(chunk); err != nil {
+				break
+			}
+			left -= len(chunk)
+			idx++
+		}
+
+		afterTCP := tcpinfo.InspectRequest(r)
+		if st != nil {
+			st.recordDownloadSocket(beforeTCP, afterTCP)
+		}
+		return
+	}
+
+	// Legacy time-streamed fallback when ?bytes is omitted
+	sec := s.cfg.SpeedDurationSec
+	if qSec, err := strconv.Atoi(r.URL.Query().Get("sec")); err == nil && qSec >= 1 && qSec <= 30 {
+		sec = qSec
+	}
+
+	w.WriteHeader(http.StatusOK)
 	flusher, _ := w.(http.Flusher)
 	deadline := time.Now().Add(time.Duration(sec)*time.Second + 750*time.Millisecond)
-	idx := int(s.chunkSeq.Add(1) * 7)
 
 	for time.Now().Before(deadline) {
 		if r.Context().Err() != nil {
