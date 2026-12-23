@@ -371,7 +371,6 @@
       }
 
       const MAGIC_LAT = 0x4a545531;
-      const MAGIC_MTU = 0x4a544d54;
       const TOTAL_PKTS = 80;
 
       const rtts = [];
@@ -380,7 +379,6 @@
       let maxSeq = -1;
       let rfcJitterMs = 0;
       let prevTransitUs = null;
-      let maxPayloadConfirmed = 0;
 
       dc.onmessage = (ev) => {
         if (!(ev.data instanceof ArrayBuffer) || ev.data.byteLength < 24) return;
@@ -408,13 +406,10 @@
             }
             prevTransitUs = transitUs;
           }
-        } else if (magic === MAGIC_MTU) {
-          const sz = dv.getUint32(4, true);
-          if (sz > maxPayloadConfirmed) maxPayloadConfirmed = sz;
         }
       };
 
-      // Part A: 80 unordered 32-byte packets at 15ms spacing
+      // Send 80 unordered 32-byte packets at 15ms spacing
       for (let i = 0; i < TOTAL_PKTS; i++) {
         if (dc.readyState !== "open") break;
         const ab = new ArrayBuffer(32);
@@ -426,22 +421,6 @@
           dc.send(ab);
         } catch (_) {}
         await sleep(15);
-      }
-
-      // Part B: Bidirectional UDP payload size sweep (1200..1440 B)
-      const sizes = [1200, 1360, 1400, 1440];
-      for (const sz of sizes) {
-        if (dc.readyState !== "open") break;
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const ab = new ArrayBuffer(sz);
-          const dv = new DataView(ab);
-          dv.setUint32(0, MAGIC_MTU, true);
-          dv.setUint32(4, sz, true);
-          try {
-            dc.send(ab);
-          } catch (_) {}
-          await sleep(12);
-        }
       }
 
       await sleep(360);
@@ -460,7 +439,6 @@
         udp_ooo: oooCount,
         udp_sent: TOTAL_PKTS,
         udp_recv: recvCount,
-        udp_max_payload: maxPayloadConfirmed || null,
       };
     } catch (_) {
       try { pc.close(); } catch (_) {}
@@ -686,14 +664,8 @@
     } else if (rep.icmp_reachable === false) {
       parts.push("Inbound ICMP filtered on client");
     }
-    if (rep.udp_max_payload) {
-      parts.push(`UDP payload >= ${rep.udp_max_payload} B`);
-    }
     if (!parts.length) return { text: "Standard / unprobed", cls: "mute" };
 
-    if (rep.udp_max_payload && rep.udp_max_payload < 1360) {
-      return { text: `${parts.join(" · ")} — Tunnel MTU blackhole likely`, cls: "warn" };
-    }
     if (rep.ping_pmtu && rep.ping_pmtu < 1500 && rep.tcp_mss && rep.tcp_mss + 40 > rep.ping_pmtu) {
       return { text: `${parts.join(" · ")} — Check VPN MSS clamping`, cls: "warn" };
     }

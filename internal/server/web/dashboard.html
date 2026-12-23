@@ -4,10 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jamestown Live Dashboard</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <div class="beacon-stripe" aria-hidden="true"></div>
   <main class="container-wide">
+    <div class="brand-bar">
+      <a class="brand-mark" href="/">
+        <img src="/static/logo-mark.png" alt="Jamestown logo">
+        <span class="brand-wordmark">Jamestown</span>
+      </a>
+      <div class="actions-row">
+        <a href="/results.csv"><button type="button" class="small">Export CSV</button></a>
+        <a href="/results.json"><button type="button" class="small">Export JSON</button></a>
+        <a href="/"><button type="button" class="small primary">Run Test Page</button></a>
+      </div>
+    </div>
     <div class="topbar">
       <div>
         <h1 id="dashTitle">Network Roll-Call</h1>
@@ -15,11 +28,6 @@
           <span class="live-dot" id="liveDot"></span>
           <span id="liveStatus">Connecting to live stream&hellip;</span>
         </p>
-      </div>
-      <div class="actions-row">
-        <a href="/results.csv"><button type="button" class="small">Export CSV</button></a>
-        <a href="/results.json"><button type="button" class="small">Export JSON</button></a>
-        <a href="/"><button type="button" class="small primary">Run Test Page</button></a>
       </div>
     </div>
 

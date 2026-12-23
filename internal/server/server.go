@@ -242,6 +242,8 @@ func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 		ctype = "text/css; charset=utf-8"
 	case "app.js", "dashboard.js":
 		ctype = "application/javascript; charset=utf-8"
+	case "logo-mark.png", "logo-transparent.png", "favicon.png":
+		ctype = "image/png"
 	default:
 		http.NotFound(w, r)
 		return

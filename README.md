@@ -16,7 +16,7 @@ Run `jamestown` on one node, share `http://<ip>:8080/`, and let anyone test from
   <img src="https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows-E89B3C?style=flat-square&labelColor=1B2631" alt="Linux and Windows" />
 </p>
 
-[Live Site](https://voltageek.github.io/jamestown/) &middot; [Quick Start](#quick-start) &middot; [What It Measures](#what-it-measures) &middot; [Configuration](#roll-call-configuration) &middot; [Build](#building-static-binaries)
+[Live Site](https://voltageek.github.io/jamestown/) &middot; [Releases](https://github.com/voltageek/jamestown/releases) &middot; [Quick Start](#quick-start) &middot; [What It Measures](#what-it-measures) &middot; [Configuration](#roll-call-configuration) &middot; [Build](#building-static-binaries)
 
 </div>
 
@@ -71,7 +71,7 @@ flowchart LR
 | **True UDP Loss & Jitter** | Embedded **ICE-Lite WebRTC DataChannel** (`ordered: false, maxRetransmits: 0`) on `:8080/udp` | Real UDP packet loss, RFC 3550 jitter, out-of-order delivery, or *"UDP blocked"* firewalls |
 | **Download & Upload Throughput** | Time-boxed `ChaCha8` incompressible streams (warmup discarded) + **server-clocked upload arrival** | True link capacity from 128 kbps backup links to 10 Gbps LANs without VPN compression inflation |
 | **Bufferbloat (Loaded Latency)** | Continuous WebSocket pings *during* download and upload saturation (`+ms` delta) | Router/CPE queue bloat that breaks VoIP/Teams calls even when speed looks fine |
-| **3-Layer Unprivileged MTU** | Socket `TCP_INFO` MSS & retransmits (`getsockopt` / `WSAIoctl`), DF-bit `ping` search, and padded UDP sweep (`1200–1440 B`) | IPsec/GRE/WireGuard/PPPoE MTU blackholes and missing MSS clamping—even when client firewalls block ICMP |
+| **Unprivileged MTU & MSS** | Socket `TCP_INFO` MSS & retransmits (`getsockopt` / `WSAIoctl`) + DF-bit `ping` reverse Path MTU search | IPsec/GRE/WireGuard/PPPoE tunnel overhead and missing TCP MSS clamping |
 | **Reverse Path Trace** | Bounded concurrent worker pool streaming `traceroute` / `tracepath` / `tracert` hop-by-hop | Asymmetric routing, suboptimal WAN failover paths, and dead hops |
 | **Split-DNS / Endpoint Probes** | Browser `no-cors` probes to operator-configured internal/external URLs | Broken internal DNS when raw IP reaches the test node but hostnames fail |
 

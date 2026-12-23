@@ -274,7 +274,7 @@
               <div>TCP RTT: min ${fmtNum(run.lat_min, 1)} / med ${fmtNum(run.lat_med, 1)} / p95 ${fmtNum(run.lat_p95, 1)} / max ${fmtNum(run.lat_max, 1, " ms")}</div>
               <div>UDP Probe: ${esc(run.udp_status)} (${run.udp_recv != null ? `${run.udp_recv}/${run.udp_sent} pkts, ooo=${run.udp_ooo || 0}` : "n/a"})</div>
               <div>TCP Retransmits (download): ${run.tcp_retrans != null ? run.tcp_retrans : "n/a"}</div>
-              <div>TCP MSS: ${run.tcp_mss ? run.tcp_mss + " B" : "n/a"} &middot; Reverse Ping MTU: ${run.ping_pmtu ? run.ping_pmtu + " B" : run.icmp_reachable === false ? "ICMP filtered" : "n/a"} &middot; UDP Max Payload: ${run.udp_max_payload ? run.udp_max_payload + " B" : "n/a"}</div>
+              <div>TCP MSS: ${run.tcp_mss ? run.tcp_mss + " B" : "n/a"} &middot; Reverse Ping MTU: ${run.ping_pmtu ? run.ping_pmtu + " B" : run.icmp_reachable === false ? "ICMP filtered" : "n/a"}</div>
             </div>
 
             <div class="card" style="margin:0; font-size:13px;">

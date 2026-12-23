@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How It Works — Jamestown</title>
-  <meta name="description" content="Under the hood of Jamestown: single-port TCP + WebRTC ICE-Lite UDP transport, FIFO speed queue, server-timed uploads, 3-layer unprivileged MTU checks, and YAML configuration.">
+  <meta name="description" content="Under the hood of Jamestown: single-port TCP + WebRTC ICE-Lite UDP transport, FIFO speed queue, server-timed uploads, unprivileged MTU checks, and YAML configuration.">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,9 +71,9 @@
 
           <article class="pipe-card amber">
             <span class="pipe-num">02</span>
-            <h3>3-Layer Unprivileged MTU &amp; Trace</h3>
+            <h3>Unprivileged MTU &amp; Live Trace</h3>
             <p>
-              Combines socket <code>TCP_INFO</code> (negotiated MSS &amp; kernel retransmits via <code>getsockopt</code> on Linux and <code>WSAIoctl</code> on Windows), DF-bit <code>ping</code> Path MTU binary search, and padded UDP sweeps (<code>1200–1440 B</code>) alongside a worker-pooled streaming reverse traceroute.
+              Combines socket <code>TCP_INFO</code> (negotiated MSS &amp; kernel retransmits via <code>getsockopt</code> on Linux and <code>WSAIoctl</code> on Windows) with DF-bit <code>ping</code> reverse Path MTU binary search, alongside a worker-pooled streaming reverse traceroute.
             </p>
             <div class="pipe-chips">
               <span>TCP_INFO MSS</span>

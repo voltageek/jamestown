@@ -4,19 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jamestown Network Check</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <div class="beacon-stripe" aria-hidden="true"></div>
   <main class="container">
+    <div class="brand-bar">
+      <a class="brand-mark" href="/">
+        <img src="/static/logo-mark.png" alt="Jamestown logo">
+        <span class="brand-wordmark">Jamestown</span>
+      </a>
+      <a href="/results">Live Roll-Call &rarr;</a>
+    </div>
     <div class="topbar">
       <div>
         <h1 id="headline">Checking your connection&hellip;</h1>
         <p class="lede" id="lede">
           If you can read this, your device reached the test server. Press <b>Run tests</b> to measure latency, packet loss, throughput, and path health.
         </p>
-      </div>
-      <div>
-        <a href="/results">Live Roll-Call &rarr;</a>
       </div>
     </div>
 

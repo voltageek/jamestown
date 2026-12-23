@@ -256,11 +256,7 @@ func Grade(r *Report, th config.Thresholds) {
 	}
 
 	// MTU / MSS mismatch warning
-	if r.UDPMaxPayload != nil && *r.UDPMaxPayload > 0 && *r.UDPMaxPayload < 1360 {
-		msg := fmt.Sprintf("UDP payloads > %d B dropped (possible VPN/tunnel MTU blackhole)", *r.UDPMaxPayload)
-		r.MTUWarning = msg
-		bump(1, msg)
-	} else if r.PingPMTU != nil && *r.PingPMTU > 0 && *r.PingPMTU < 1500 && r.TCPMSS != nil && *r.TCPMSS+40 > *r.PingPMTU {
+	if r.PingPMTU != nil && *r.PingPMTU > 0 && *r.PingPMTU < 1500 && r.TCPMSS != nil && *r.TCPMSS+40 > *r.PingPMTU {
 		msg := fmt.Sprintf("TCP MSS (%d -> %d MTU) exceeds reverse Path MTU (%d); check MSS clamping", *r.TCPMSS, *r.TCPMSS+40, *r.PingPMTU)
 		r.MTUWarning = msg
 		bump(1, msg)
